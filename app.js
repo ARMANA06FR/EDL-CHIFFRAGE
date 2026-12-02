@@ -2232,7 +2232,7 @@ function canonPayload(o){const j=o||S;return JSON.stringify({v:j.v,rooms:j.rooms
 async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 const fmtHash=hex=>hex.toUpperCase().match(/.{8}/g).join(' ');
 function fmtTs(iso){try{const d=new Date(iso);if(isNaN(d))return String(iso);return d.toLocaleDateString('fr-FR')+' à '+d.toLocaleTimeString('fr-FR')}catch(e){return String(iso)}}
-const tsLine=k=>S.v[k+'ts']?'<br><span style="font-size:12px;color:#5d6d76">Signature validée le '+esc(fmtTs(S.v[k+'ts']))+' (heure de l’appareil)</span>':'';
+const tsLine=k=>(S.v[k+'ts']&&S.v[k])?'<br><span style="font-size:12px;color:#5d6d76">Signature validée le '+esc(fmtTs(S.v[k+'ts']))+' (heure de l’appareil)</span>':'';
 async function prepHash(){
   DOC_HASH={err:true,at:new Date().toISOString()};
   try{if(window.crypto&&crypto.subtle)DOC_HASH={hex:await sha256Hex(canonPayload()),at:new Date().toISOString()}}catch(e){}
@@ -2367,7 +2367,7 @@ function applyImport(j,mode,keepStates){
       });
       S.locE=[];
       S.ph={};
-      const clearSig=k=>{delete S.v[k];delete S.v[k+'lock'];delete S.v[k+'n']};
+      const clearSig=k=>{delete S.v[k];delete S.v[k+'lock'];delete S.v[k+'ts'];delete S.v[k+'n']};
       SIG.forEach(([k])=>clearSig(k));
       Object.keys(S.v).forEach(k=>{if(/^sgS|^sgE/.test(k)&&k.includes('x'))delete S.v[k]});
       S.rooms.forEach(r=>{delete S.v[r.id+'.done']});
